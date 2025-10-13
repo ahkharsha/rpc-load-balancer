@@ -2,14 +2,17 @@
 import axios from 'axios';
 import { providerManager } from '../services/ProviderManager';
 import { config } from '../config';
+import { metricsService } from '../services/MetricsService'; // 👈 Import metrics
+import logger from '../utils/logger';
 
 class HealthChecker {
   constructor() {
-    console.log('❤️ HealthChecker initialized');
+    logger.info('❤️ HealthChecker initialized');
+    // Run the first check immediately on startup
+    this.checkAllProviders();
     this.start();
   }
 
-  // Periodically run health checks
   private start() {
     setInterval(() => {
       this.checkAllProviders();
@@ -23,23 +26,21 @@ class HealthChecker {
     });
   }
 
-  // Ping a single provider with a simple RPC call
   private async pingProvider(id: string, url: string) {
     try {
       await axios.post(
         url,
         { jsonrpc: '2.0', method: 'eth_blockNumber', params: [], id: 1 },
-        { timeout: 5000 } // 5 second timeout
+        { timeout: 5000 }
       );
-      // If the request succeeds, mark as healthy
       providerManager.updateProviderStatus(id, 'healthy');
+      metricsService.providerHealthStatus.set({ provider: id }, 1); // 👈 Set gauge to 1 (healthy)
     } catch (error) {
-      // If it fails, mark as unhealthy
-      console.warn(`Provider ${id} is unhealthy.`);
+      logger.warn({ provider: id }, `Provider ${id} is unhealthy.`);
       providerManager.updateProviderStatus(id, 'unhealthy');
+      metricsService.providerHealthStatus.set({ provider: id }, 0); // 👈 Set gauge to 0 (unhealthy)
     }
   }
 }
 
-// Export a single instance
 export const healthChecker = new HealthChecker();

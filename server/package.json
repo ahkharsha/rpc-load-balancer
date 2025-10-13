@@ -17,6 +17,7 @@
     "express": "^4.19.2",
     "ioredis": "^5.4.1",
     "pino": "^9.2.0",
+    "pino-http": "^11.0.0",
     "pino-pretty": "^11.2.1",
     "prom-client": "^15.1.2"
   },

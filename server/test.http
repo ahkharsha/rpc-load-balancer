@@ -1,10 +1,36 @@
-### Test Non-Cacheable Request
-POST http://localhost:3001
+### Get all providers
+GET http://localhost:3001/admin/providers
+
+### Add a new provider (e.g., QuickNode)
+POST http://localhost:3001/admin/providers
 Content-Type: application/json
 
 {
-  "jsonrpc": "2.0",
-  "method": "eth_gasPrice",
-  "params": [],
-  "id": 1
+  "id": "quicknode",
+  "url": "YOUR_QUICKNODE_URL_HERE",
+  "weight": 30
+}
+
+### Update a provider's weight
+PUT http://localhost:3001/admin/providers/infura/weight
+Content-Type: application/json
+
+{
+  "weight": 80
+}
+
+### Manually disable a provider
+POST http://localhost:3001/admin/providers/alchemy/toggle
+Content-Type: application/json
+
+{
+  "enabled": false
+}
+
+### Manually enable a provider
+POST http://localhost:3001/admin/providers/alchemy/toggle
+Content-Type: application/json
+
+{
+  "enabled": true
 }
