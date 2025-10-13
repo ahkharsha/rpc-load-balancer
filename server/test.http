@@ -1,10 +1,10 @@
-### Test Cacheable Request
+### Test Non-Cacheable Request
 POST http://localhost:3001
 Content-Type: application/json
 
 {
   "jsonrpc": "2.0",
-  "method": "eth_getBlockByNumber",
-  "params": ["0x123456", true],
+  "method": "eth_gasPrice",
+  "params": [],
   "id": 1
 }
