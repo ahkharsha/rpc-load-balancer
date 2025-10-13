@@ -19,6 +19,7 @@ class ProviderManager {
     return this.providers;
   }
 
+  // 🔽 THIS IS THE KEY CHANGE 🔽
   // We now define a "healthy" provider for routing as one whose circuit is not OPEN.
   // This allows the router to send requests to a provider that the health check
   // might see as temporarily down, which is necessary for recording failures.
