@@ -4,6 +4,7 @@ import axios from 'axios';
 import { providerManager } from '../services/ProviderManager';
 import { cachingService } from '../services/CachingService';
 import { routingService } from '../core/RoutingService'; // 👈 Import the new service
+import { config } from '../config';
 
 export const rpcRouter = Router();
 
