@@ -3,16 +3,20 @@ import axios from 'axios';
 import { Provider } from '../types';
 
 const apiClient = axios.create({
-  baseURL: 'http://localhost:3001', // Your server's URL
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001',
 });
 
-// 👇 This now fetches REAL data from your backend
 export const getProviders = async (): Promise<Provider[]> => {
   try {
     const response = await apiClient.get('/admin/providers');
     return response.data;
   } catch (error) {
     console.error("Failed to fetch provider data:", error);
-    return []; // Return an empty array on error
+    return [];
   }
+};
+
+export const toggleProvider = async (id: string, enabled: boolean): Promise<Provider> => {
+  const response = await apiClient.post(`/admin/providers/${id}/toggle`, { enabled });
+  return response.data;
 };
