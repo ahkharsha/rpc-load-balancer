@@ -1,0 +1,22 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  app:
+    build: ./server # Builds the Docker image from the server folder
+    ports:
+      - "3001:3001"
+    environment:
+      # Pass the .env file to the container
+      - REDIS_URL=redis://redis:6379
+      - ALCHEMY_URL=${ALCHEMY_URL}
+      - INFURA_URL=${INFURA_URL}
+    depends_on:
+      - redis
+    volumes:
+      - ./server/src:/app/src # Sync local code for live reload
+
+  redis:
+    image: "redis:7-alpine"
+    ports:
+      - "6379:6379"
