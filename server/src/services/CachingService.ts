@@ -15,8 +15,29 @@ class CachingService {
   private redis: Redis;
 
   constructor() {
-    this.redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
-    console.log('💾 CachingService connected to Redis');
+    const redisUrl = process.env.REDIS_URL;
+    if (!redisUrl) {
+      console.error("FATAL: REDIS_URL is not defined. Caching service cannot start.");
+      // In a serverless environment, throwing an error is the right way to signal a fatal misconfiguration.
+      throw new Error("REDIS_URL is not defined.");
+    }
+
+    // For production environments like Vercel with Upstash, TLS is required.
+    const isProduction = process.env.NODE_ENV === 'production';
+    const redisOptions = isProduction 
+      ? { tls: { rejectUnauthorized: false } } 
+      : {};
+
+    this.redis = new Redis(redisUrl, redisOptions);
+    console.log('💾 CachingService connecting to Redis...');
+
+    this.redis.on('error', (err) => {
+      console.error('Redis connection error:', err);
+    });
+
+    this.redis.on('connect', () => {
+      console.log('Successfully connected to Redis.');
+    });
   }
 
   // Check if a specific RPC method is eligible for caching
