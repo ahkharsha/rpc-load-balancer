@@ -1,0 +1,8 @@
+# prometheus.yml
+global:
+  scrape_interval: 15s # How often to scrape metrics
+
+scrape_configs:
+  - job_name: 'rpc-load-balancer'
+    static_configs:
+      - targets: ['app:3001'] # 'app' is the service name in docker-compose.yml

@@ -1,6 +1,6 @@
 // server/src/services/MetricsService.ts
 import client from 'prom-client';
-import logger from '../utils/logger'; // 👈 ADD THIS IMPORT
+import logger from '../utils/logger';
 
 class MetricsService {
   public registry = new client.Registry();
@@ -11,6 +11,7 @@ class MetricsService {
   public cacheMissesTotal: client.Counter;
   public providerHealthStatus: client.Gauge;
   public circuitBreakerState: client.Gauge;
+  public errorRateByType: client.Counter; // FIX: Add the new metric
 
   constructor() {
     this.collectDefaultMetrics({ register: this.registry });
@@ -43,11 +44,19 @@ class MetricsService {
       labelNames: ['provider'],
     });
 
+    // FIX: Define the new metric's properties
+    this.errorRateByType = new client.Counter({
+        name: 'rpc_error_rate_by_type',
+        help: 'Number of errors by type (Network vs Provider)',
+        labelNames: ['provider', 'type'],
+    });
+
     this.registry.registerMetric(this.rpcRequestsTotal);
     this.registry.registerMetric(this.cacheHitsTotal);
     this.registry.registerMetric(this.cacheMissesTotal);
     this.registry.registerMetric(this.providerHealthStatus);
     this.registry.registerMetric(this.circuitBreakerState);
+    this.registry.registerMetric(this.errorRateByType); // FIX: Register the new metric
 
     logger.info('📊 MetricsService initialized');
   }

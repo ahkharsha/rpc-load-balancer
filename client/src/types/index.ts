@@ -1,8 +1,34 @@
 // client/src/types/index.ts
+
+export type RoutingStrategy = 'ROUND_ROBIN' | 'WEIGHTED';
+export type CircuitState = 'OPEN' | 'CLOSED' | 'HALF_OPEN';
+export type ProviderStatus = 'healthy' | 'unhealthy';
+
+export interface ProviderStats {
+  successCount: number;
+  failureCount: number;
+}
+
 export interface Provider {
   id: string;
-  status: 'healthy' | 'unhealthy';
+  url: string;
   weight: number;
-  // The server uses circuitState, the frontend should match it
-  circuitState: 'OPEN' | 'CLOSED' | 'HALF_OPEN';
+  status: ProviderStatus;
+  circuitState: CircuitState;
+  stats: ProviderStats;
+}
+
+export interface SystemConfig {
+  routingStrategy: RoutingStrategy;
+  circuitBreaker: {
+    failureThreshold: number;
+  };
+}
+
+export interface ApiError {
+  provider: string;
+  method: string;
+  error: string;
+  type: 'NETWORK' | 'PROVIDER';
+  timestamp: string;
 }

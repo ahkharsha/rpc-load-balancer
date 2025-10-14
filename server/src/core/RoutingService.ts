@@ -1,25 +1,38 @@
 // server/src/core/RoutingService.ts
-import { config } from '../config';
+import { systemState } from './SystemState';
 import { providerManager } from '../services/ProviderManager';
 import { Provider } from '../types';
 
 class RoutingService {
   private roundRobinIndex = 0;
+  private lastProviderId: string | null = null;
 
-  public getNextProvider(): Provider | null {
-    const healthyProviders = providerManager.getHealthyProviders();
+  // FIX: Accept an optional 'isRetry' flag
+  public getNextProvider(isRetry: boolean = false): Provider | null {
+    let healthyProviders = providerManager.getHealthyProviders();
 
     if (healthyProviders.length === 0) {
       console.error('🚨 No healthy providers available for routing!');
       return null;
     }
 
-    if (config.routingStrategy === 'WEIGHTED') {
-      return this.getWeightedProvider(healthyProviders);
+    // If this is a retry, try to get a *different* provider
+    if (isRetry && this.lastProviderId && healthyProviders.length > 1) {
+      healthyProviders = healthyProviders.filter(p => p.id !== this.lastProviderId);
     }
 
-    // Default to Round Robin
-    return this.getRoundRobinProvider(healthyProviders);
+    const strategy = systemState.getConfig().routingStrategy;
+    let provider: Provider;
+
+    if (strategy === 'WEIGHTED') {
+      provider = this.getWeightedProvider(healthyProviders);
+    } else {
+      // Default to Round Robin
+      provider = this.getRoundRobinProvider(healthyProviders);
+    }
+    
+    this.lastProviderId = provider.id;
+    return provider;
   }
 
   private getRoundRobinProvider(providers: Provider[]): Provider {
@@ -38,8 +51,6 @@ class RoutingService {
         return provider;
       }
     }
-
-    // Fallback to the last provider in case of rounding errors
     return providers[providers.length - 1];
   }
 }

@@ -1,5 +1,4 @@
 # docker-compose.yml
-
 services:
   app:
     build: ./server
@@ -18,3 +17,19 @@ services:
     image: "redis:7-alpine"
     ports:
       - "6379:6379"
+
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml # Mount our config file
+    depends_on:
+      - app
+
+  grafana:
+    image: grafana/grafana:10.1.1
+    ports:
+      - "4000:3000" # Host port is now 4000, container port remains 3000
+    depends_on:
+      - prometheus

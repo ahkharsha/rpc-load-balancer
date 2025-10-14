@@ -34,3 +34,14 @@ Content-Type: application/json
 {
   "enabled": true
 }
+
+### Test Cacheable Request
+POST http://localhost:3001
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "method": "eth_getBlockByNumber",
+  "params": ["0x12345677", true],
+  "id": 1
+}

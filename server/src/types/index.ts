@@ -2,6 +2,11 @@
 export type ProviderStatus = 'healthy' | 'unhealthy';
 export type CircuitState = 'OPEN' | 'CLOSED' | 'HALF_OPEN';
 
+export interface ProviderStats {
+  successCount: number;
+  failureCount: number;
+}
+
 export interface Provider {
   id: string;
   url: string;
@@ -9,4 +14,5 @@ export interface Provider {
   status: ProviderStatus;
   circuitState: CircuitState;
   failureCount: number;
+  backoffFactor: number; // For exponential backoff
 }
