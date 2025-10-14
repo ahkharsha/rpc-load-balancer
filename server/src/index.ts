@@ -5,7 +5,7 @@ import { config } from './config';
 import { rpcRouter } from './api/rpc.routes';
 import { adminRouter } from './api/admin.routes';
 import logger, { httpLogger } from './utils/logger';
-import { metricsService } from './services/MetricsService'; // 👈 Import metrics
+import { metricsService } from './services/MetricsService';
 import './core/HealthChecker';
 
 const main = async () => {
