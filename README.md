@@ -75,7 +75,7 @@ The system goes beyond simple round-robin routing by incorporating health monito
 
 >  *Caption: The operator dashboard provides a real-time system overview.*
 
-  - **Frontend Dashboard:** [https://22bce1728-luganodes-lb.vercel.app/](https://www.google.com/search?q=https://22bce1728-luganodes-lb.vercel.app/)
+  - **Frontend Dashboard:** [https://22bce1728-luganodes-lb.vercel.app/](https://22bce1728-luganodes-lb.vercel.app/)
   - **Backend API Endpoint:** [https://two2bce1728-luganodes-endpoint.onrender.com/](https://two2bce1728-luganodes-endpoint.onrender.com/)
   - 🎥 <b>Demo Video:</b> <a href="https://drive.google.com/file/d/1kVwObL-WMYRo58N_lv8fQQJY0EkEinW4/view" target="_blank">Watch Here</a>
 
