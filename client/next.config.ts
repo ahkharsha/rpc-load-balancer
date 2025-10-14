@@ -1,3 +1,4 @@
+// client/next.config.ts
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -8,8 +9,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination:
-          'https://22bce1728-luganodes-endpoint-7gfano033-harsha-kumar-as-projects.vercel.app/:path*',
+        destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
       },
     ];
   },
