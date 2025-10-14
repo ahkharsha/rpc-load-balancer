@@ -6,21 +6,14 @@
       "use": "@vercel/node"
     },
     {
-      "src": "client/next.config.ts",
-      "use": "@vercel/next",
-      "config": {
-        "distDir": ".next"
-      }
+      "src": "client/package.json",
+      "use": "@vercel/next"
     }
   ],
   "rewrites": [
     {
-      "source": "/api/:path*",
+      "source": "/api/(.*)",
       "destination": "/server/src/index.ts"
-    },
-    {
-      "source": "/:path*",
-      "destination": "/client/:path*"
     }
   ]
 }

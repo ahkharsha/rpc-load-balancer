@@ -1,6 +1,6 @@
 // client/src/services/api.ts
 import axios from 'axios';
-import { ApiError, Provider, SystemConfig, RoutingStrategy } from '../types';
+import { Provider, SystemConfig, ApiError, RoutingStrategy } from '../types';
 
 const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001',

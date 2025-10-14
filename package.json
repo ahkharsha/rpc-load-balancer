@@ -1,5 +1,5 @@
 {
-	"dependencies": {
+	"devDependencies": {
 		"vercel": "^48.2.9"
 	}
 }

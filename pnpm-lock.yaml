@@ -7,7 +7,7 @@ settings:
 importers:
 
   .:
-    dependencies:
+    devDependencies:
       vercel:
         specifier: ^48.2.9
         version: 48.2.9
