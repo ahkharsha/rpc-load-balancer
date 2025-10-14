@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, ChangeEvent } from 'react';
 import * as api from '../../services/api';
 import { SystemConfig } from '../../types';
-import { Settings, SyncAlt, Shield, Timer, Assessment, OndemandVideo } from '@mui/icons-material';
+import { Settings, SyncAlt, Shield, Timer, Assessment, OndemandVideo, Restore } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Button } from '../../components/ui/Button';
@@ -13,7 +13,7 @@ import { Modal } from '../../components/ui/Modal';
 export default function SettingsPage() {
   const [config, setConfig] = useState<SystemConfig | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [modal, setModal] = useState<'threshold' | 'interval' | null>(null);
+  const [modal, setModal] = useState<'threshold' | 'interval' | 'recovery' | null>(null);
   const [numValue, setNumValue] = useState(0);
 
   const fetchData = useCallback(async () => {
@@ -38,9 +38,11 @@ export default function SettingsPage() {
     });
   };
 
-  const openModal = (type: 'threshold' | 'interval') => {
+  const openModal = (type: 'threshold' | 'interval' | 'recovery') => {
     if (!config) return;
-    setNumValue(type === 'threshold' ? config.circuitBreaker.failureThreshold : config.healthCheckInterval);
+    if (type === 'threshold') setNumValue(config.circuitBreaker.failureThreshold);
+    if (type === 'interval') setNumValue(config.healthCheckInterval);
+    if (type === 'recovery') setNumValue(config.circuitBreaker.recoveryTimeout);
     setModal(type);
   };
 
@@ -49,12 +51,13 @@ export default function SettingsPage() {
       handleApiAction(() => api.updateCircuitBreakerThreshold(numValue), 'Threshold updated');
     } else if (modal === 'interval') {
       handleApiAction(() => api.setHealthCheckInterval(numValue), 'Interval updated');
+    } else if (modal === 'recovery') {
+      handleApiAction(() => api.updateCircuitBreakerRecoveryTimeout(numValue), 'Recovery Timeout updated');
     }
   };
 
   if (isLoading || !config) return <div className="p-8">Loading Settings...</div>;
   
-  // Use environment variables for these URLs, or default to localhost
   const prometheusUrl = process.env.NEXT_PUBLIC_PROMETHEUS_URL || 'http://localhost:9090';
   const grafanaUrl = process.env.NEXT_PUBLIC_GRAFANA_URL || 'http://localhost:4000';
 
@@ -99,6 +102,21 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        {/* Recovery Timeout */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            <Restore className="mr-3 text-gray-500"/>
+            <div>
+              <h3 className="text-white font-semibold">Recovery Timeout</h3>
+              <p className="text-sm text-gray-400">Time before a tripped provider is retried (in ms).</p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-3">
+            <span className="text-lg font-mono text-white">{config.circuitBreaker.recoveryTimeout} ms</span>
+            <Button onClick={() => openModal('recovery')} variant="secondary">Change</Button>
+          </div>
+        </div>
+        
         {/* Health Check Interval */}
         <div className="flex items-center justify-between">
           <div className="flex items-center">
@@ -128,11 +146,17 @@ export default function SettingsPage() {
       <Modal 
         isOpen={!!modal} 
         onClose={() => setModal(null)} 
-        title={modal === 'threshold' ? 'Set Failure Threshold' : 'Set Health Check Interval'}
+        title={
+          modal === 'threshold' ? 'Set Failure Threshold' :
+          modal === 'recovery' ? 'Set Recovery Timeout' :
+          'Set Health Check Interval'
+        }
       >
         <div className="space-y-4">
           <Input 
-            label={modal === 'threshold' ? 'Failures' : 'Milliseconds'} 
+            label={
+              modal === 'threshold' ? 'Failures' : 'Milliseconds'
+            }
             id="numValue" 
             type="number" 
             value={numValue} 

@@ -6,6 +6,7 @@ import { RequestStats } from '../../types';
 import { BarChart as BarChartIcon } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
+import { CustomTooltip } from '../../components/ui/CustomTooltip'; // Import the new component
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
 
@@ -55,9 +56,9 @@ export default function RequestStatsPage() {
               <YAxis type="category" dataKey="method" stroke="#9ca3af" width={180} />
               <Tooltip
                 cursor={{ fill: 'rgba(100, 116, 139, 0.1)' }}
-                contentStyle={{ backgroundColor: '#0D1117', border: '1px solid #30363D', borderRadius: '0.5rem' }}
+                content={<CustomTooltip />}
               />
-              <Bar dataKey="count" barSize={25}>
+              <Bar dataKey="count" name="Count" barSize={25}>
                  {data.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}

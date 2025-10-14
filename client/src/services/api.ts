@@ -68,3 +68,8 @@ export const setHealthCheckInterval = async (interval: number): Promise<SystemCo
     const { data } = await apiClient.put('/admin/config/healthcheck', { interval });
     return data;
 };
+
+export const updateCircuitBreakerRecoveryTimeout = async (timeout: number): Promise<SystemConfig> => {
+    const { data } = await apiClient.put('/admin/config/circuitbreaker/recovery', { timeout });
+    return data;
+};

@@ -6,6 +6,7 @@ import { CacheStats } from '../../types';
 import { Storage, CheckCircle, Close } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { CustomTooltip } from '../../components/ui/CustomTooltip'; // Import the new component
 
 const COLORS = ['#00C4FF', '#FF8042'];
 
@@ -34,8 +35,6 @@ export default function CacheStatsPage() {
     { name: 'Cache Hits', value: stats.hits },
     { name: 'Cache Misses', value: stats.misses },
   ];
-
-  const total = stats.hits + stats.misses;
 
   return (
     <motion.div
@@ -82,7 +81,7 @@ export default function CacheStatsPage() {
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ backgroundColor: '#0D1117', border: '1px solid #30363D', borderRadius: '0.5rem' }}/>
+              <Tooltip content={<CustomTooltip />}/>
               <Legend />
             </PieChart>
           </ResponsiveContainer>

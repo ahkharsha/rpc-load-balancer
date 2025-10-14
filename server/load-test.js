@@ -1,5 +1,11 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
+import { Trend } from 'k6/metrics';
+
+// Create a custom metric to track response times for each method
+const blockNumberTrend = new Trend('eth_blockNumber_duration');
+const getBlockByNumberTrend = new Trend('eth_getBlockByNumber_duration');
+const getTransactionByHashTrend = new Trend('eth_getTransactionByHash_duration');
 
 export const options = {
   stages: [
@@ -13,7 +19,8 @@ export const options = {
   },
 };
 
-const RPC_ENDPOINT = 'http://localhost:3001';
+// Use the Docker service name 'app' instead of 'localhost'
+const RPC_ENDPOINT = 'http://app:3001';
 
 // A mix of cacheable and non-cacheable requests
 const payloads = [
@@ -56,9 +63,36 @@ export default function () {
 
   const res = http.post(RPC_ENDPOINT, JSON.stringify(payload), { headers });
 
+  // Add the response time to our custom trend metric based on the method
+  switch (payload.method) {
+    case 'eth_blockNumber':
+      blockNumberTrend.add(res.timings.duration);
+      break;
+    case 'eth_getBlockByNumber':
+      getBlockByNumberTrend.add(res.timings.duration);
+      break;
+    case 'eth_getTransactionByHash':
+      getTransactionByHashTrend.add(res.timings.duration);
+      break;
+  }
+
+  // Log details for each request to the terminal
+  const logOutput = `
+    -----------------------------------------------------
+    VU=${__VU} ITER=${__ITER}
+    Requesting Method: ${payload.method}
+    Response Status: ${res.status}
+    Response Body: ${res.body.substring(0, 100)}...
+    Response Time: ${res.timings.duration.toFixed(2)}ms
+    -----------------------------------------------------
+  `;
+  console.log(logOutput);
+
+
   check(res, {
     'status is 200': (r) => r.status === 200,
     'result is not null for blockNumber': (r) => {
+        // Only check this for the eth_blockNumber call
         if (JSON.parse(r.body).id === 1) {
             return r.json('result') !== null;
         }

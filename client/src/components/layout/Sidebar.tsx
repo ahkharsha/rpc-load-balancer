@@ -1,10 +1,9 @@
 // client/src/components/layout/Sidebar.tsx
 'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AllInclusive, Dashboard, Dns, ErrorOutline, BarChart, Storage, MonitorHeart, Settings } from '@mui/icons-material';
+import { AllInclusive, Dashboard, Dns, ErrorOutline, BarChart, Storage, Settings } from '@mui/icons-material';
 
 const navItems = [
   { name: 'Dashboard', href: '/', icon: <Dashboard /> },
@@ -12,6 +11,7 @@ const navItems = [
   { name: 'Error Log', href: '/errors', icon: <ErrorOutline /> },
   { name: 'Cache Stats', href: '/cache', icon: <Storage /> },
   { name: 'Request Stats', href: '/stats', icon: <BarChart /> },
+  { name: 'Settings', href: '/settings', icon: <Settings /> },
 ];
 
 export const Sidebar = () => {
@@ -40,18 +40,6 @@ export const Sidebar = () => {
           );
         })}
       </nav>
-      <div className="p-4 border-t border-gray-800">
-        <Link href="/settings"
-          className={`flex items-center px-4 py-3 rounded-lg transition-colors duration-200 ${
-            pathname === '/settings'
-              ? 'bg-gray-700 text-white'
-              : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-          }`}
-        >
-          <Settings className="mr-3"/>
-          Settings
-        </Link>
-      </div>
     </div>
   );
 };

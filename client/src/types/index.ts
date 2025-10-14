@@ -21,6 +21,7 @@ export interface SystemConfig {
   routingStrategy: RoutingStrategy;
   circuitBreaker: {
     failureThreshold: number;
+    recoveryTimeout: number;
   };
   healthCheckInterval: number;
 }

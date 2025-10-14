@@ -1,4 +1,3 @@
-// client/src/app/page.tsx (Dashboard Overview)
 'use client';
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
@@ -6,22 +5,34 @@ import * as api from '../services/api';
 import { Provider, SystemConfig, ApiError, CacheStats } from '../types';
 import { StatCard } from '../components/ui/StatCard';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend, PieLabelRenderProps } from 'recharts';
-import { Dns, CloudQueue, Storage, CheckCircle, Error, GitHub } from '@mui/icons-material';
+import { Dns, CloudQueue, Storage, CheckCircle, Error, GitHub, Warning } from '@mui/icons-material';
 import { motion } from 'framer-motion';
+import { CustomTooltip } from '../components/ui/CustomTooltip';
 
 const COLORS = ['#00C4FF', '#007BFF', '#8A2BE2', '#39FF14'];
 
-// Custom Tooltip for better styling with correct types
-const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: any[]; label?: string }) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-[#0D1117] p-3 rounded-lg border border-gray-700 shadow-xl">
-        <p className="font-mono text-cyan-400">{`${label}`}</p>
-        <p className="text-white">{`Weight : ${payload[0].value}`}</p>
+const ProviderStatusList = ({ providers }: { providers: Provider[] }) => {
+  return (
+    <div className="lg:col-span-3 bg-[#161B22] p-6 rounded-lg border border-gray-800">
+      <h2 className="text-xl font-semibold text-white mb-4">Provider Status</h2>
+      <div className="space-y-3">
+        {providers.length > 0 ? providers.map(provider => (
+          <div key={provider.id} className="flex items-center justify-between p-3 bg-[#0D1117] rounded-md border border-gray-700">
+            <div className="flex items-center">
+              {provider.status === 'healthy' ? <CheckCircle className="text-green-500" /> : <Warning className="text-yellow-500" />}
+              <span className="ml-3 font-mono text-white">{provider.id}</span>
+            </div>
+            <span className={`text-xs font-mono px-2 py-1 rounded-full ${
+              provider.circuitState === 'CLOSED' ? 'bg-green-900 text-green-300' : 
+              provider.circuitState === 'HALF_OPEN' ? 'bg-yellow-900 text-yellow-300' : 'bg-red-900 text-red-300'
+            }`}>
+              {provider.circuitState}
+            </span>
+          </div>
+        )) : <p className="text-gray-500 text-center py-4">No providers configured.</p>}
       </div>
-    );
-  }
-  return null;
+    </div>
+  )
 };
 
 export default function DashboardPage() {
@@ -72,21 +83,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-        <div className="lg:col-span-3 bg-[#161B22] p-6 rounded-lg border border-gray-800">
-          <h2 className="text-xl font-semibold text-white mb-4">Request Distribution (Weighted)</h2>
-          <div style={{ width: '100%', height: 300 }}>
-            <ResponsiveContainer>
-              <BarChart data={providers} layout="vertical" margin={{ left: 30 }}>
-                <XAxis type="number" hide />
-                <YAxis type="category" dataKey="id" stroke="#9CA3AF" tick={{ fill: '#E6EDF3' }} axisLine={false} tickLine={false} width={80} />
-                <Tooltip cursor={{ fill: 'rgba(100, 116, 139, 0.1)' }} content={<CustomTooltip />}/>
-                <Bar dataKey="weight" barSize={20} radius={[0, 10, 10, 0]}>
-                  {providers.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+        <ProviderStatusList providers={providers} />
         <div className="lg:col-span-2 bg-[#161B22] p-6 rounded-lg border border-gray-800">
           <h2 className="text-xl font-semibold text-white mb-4">Success vs. Failure</h2>
           <div style={{ width: '100%', height: 300 }}>
@@ -96,7 +93,7 @@ export default function DashboardPage() {
                   <Cell key="cell-0" fill="#28A745" />
                   <Cell key="cell-1" fill="#DC3545" />
                 </Pie>
-                <Tooltip contentStyle={{ backgroundColor: '#161B22', border: '1px solid #334155' }}/>
+                <Tooltip content={<CustomTooltip />}/>
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
