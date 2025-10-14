@@ -7,7 +7,7 @@ export interface SystemConfig {
   routingStrategy: RoutingStrategy;
   circuitBreaker: {
     failureThreshold: number;
-    recoveryTimeout: number;
+    recoveryTimeout: number; // This property already exists
   };
   healthCheckInterval: number;
 }
@@ -35,6 +35,11 @@ class SystemState {
 
   public setCircuitBreakerThreshold(threshold: number) {
     this.config.circuitBreaker.failureThreshold = threshold;
+  }
+
+  // --- NEW METHOD ---
+  public setCircuitBreakerRecoveryTimeout(timeout: number) {
+    this.config.circuitBreaker.recoveryTimeout = timeout;
   }
 
   public setHealthCheckInterval(interval: number) {

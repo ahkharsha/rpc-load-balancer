@@ -5,6 +5,7 @@ import { systemState } from '../core/SystemState';
 import { healthChecker } from '../core/HealthChecker';
 import { cachingService } from '../services/CachingService';
 import { metricsService } from '../services/MetricsService';
+import logger from '../utils/logger';
 
 export const adminRouter = Router();
 
@@ -69,17 +70,30 @@ adminRouter.get('/config', (req, res) => {
 });
 
 adminRouter.put('/config/routing', (req, res) => {
-    systemState.setRoutingStrategy(req.body.strategy);
+    const { strategy } = req.body;
+    logger.info({ newStrategy: strategy, correlationId: req.headers['x-correlation-id'] }, 'CONFIG UPDATE: Routing strategy changed');
+    systemState.setRoutingStrategy(strategy);
     res.status(200).json(systemState.getConfig());
 });
 
-adminRouter.put('/config/circuitbreaker', (req, res) => {
-    systemState.setCircuitBreakerThreshold(Number(req.body.threshold));
+adminRouter.put('/config/circuitbreaker/threshold', (req, res) => {
+    const { threshold } = req.body;
+    logger.info({ newThreshold: threshold, correlationId: req.headers['x-correlation-id'] }, 'CONFIG UPDATE: Circuit breaker threshold changed');
+    systemState.setCircuitBreakerThreshold(Number(threshold));
+    res.status(200).json(systemState.getConfig());
+});
+
+adminRouter.put('/config/circuitbreaker/recovery', (req, res) => {
+    const { timeout } = req.body;
+    logger.info({ newTimeout: timeout, correlationId: req.headers['x-correlation-id'] }, 'CONFIG UPDATE: Circuit breaker recovery timeout changed');
+    systemState.setCircuitBreakerRecoveryTimeout(Number(timeout));
     res.status(200).json(systemState.getConfig());
 });
 
 adminRouter.put('/config/healthcheck', (req, res) => {
-    systemState.setHealthCheckInterval(Number(req.body.interval));
+    const { interval } = req.body;
+    logger.info({ newInterval: interval, correlationId: req.headers['x-correlation-id'] }, 'CONFIG UPDATE: Health check interval changed');
+    systemState.setHealthCheckInterval(Number(interval));
     healthChecker.restart(); 
     res.status(200).json(systemState.getConfig());
 });
@@ -90,7 +104,6 @@ adminRouter.get('/errors', (req, res) => {
     res.status(200).json(errors);
 });
 
-// --- NEW ENDPOINTS ---
 adminRouter.get('/stats/cache', async (req, res) => {
   const [hits, misses] = await Promise.all([
     cachingService.getHits(),

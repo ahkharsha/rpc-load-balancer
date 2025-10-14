@@ -16,7 +16,7 @@ PUT http://localhost:3001/admin/providers/infura/weight
 Content-Type: application/json
 
 {
-  "weight": 80
+  "weight": 11
 }
 
 ### Manually disable a provider
@@ -42,6 +42,6 @@ Content-Type: application/json
 {
   "jsonrpc": "2.0",
   "method": "eth_getBlockByNumber",
-  "params": ["0x12345677", true],
+  "params": ["0x12345671", true],
   "id": 1
 }

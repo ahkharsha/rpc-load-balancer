@@ -7,7 +7,7 @@ const logger =
     ? pino({
         level: 'info',
         transport: {
-          target: 'pino-pretty', // Makes logs readable in development
+          target: 'pino-pretty',
           options: {
             colorize: true,
             ignore: 'pid,hostname',
@@ -17,5 +17,23 @@ const logger =
       })
     : pino({ level: 'info' });
 
-export const httpLogger = pinoHttp({ logger });
+export const httpLogger = pinoHttp({
+  logger,
+  // Define custom serializers
+  serializers: {
+    req(req) {
+      return {
+        id: req.headers['x-correlation-id'],
+        method: req.method,
+        url: req.url,
+      };
+    },
+    res(res) {
+      return {
+        statusCode: res.statusCode,
+      };
+    },
+  },
+});
+
 export default logger;
