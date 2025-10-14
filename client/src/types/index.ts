@@ -1,5 +1,4 @@
 // client/src/types/index.ts
-
 export type RoutingStrategy = 'ROUND_ROBIN' | 'WEIGHTED';
 export type CircuitState = 'OPEN' | 'CLOSED' | 'HALF_OPEN';
 export type ProviderStatus = 'healthy' | 'unhealthy';
@@ -23,6 +22,7 @@ export interface SystemConfig {
   circuitBreaker: {
     failureThreshold: number;
   };
+  healthCheckInterval: number;
 }
 
 export interface ApiError {

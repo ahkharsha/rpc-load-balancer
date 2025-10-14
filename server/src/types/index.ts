@@ -14,5 +14,5 @@ export interface Provider {
   status: ProviderStatus;
   circuitState: CircuitState;
   failureCount: number;
-  backoffFactor: number; // For exponential backoff
+  backoffFactor: number;
 }

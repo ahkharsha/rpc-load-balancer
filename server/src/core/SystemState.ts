@@ -9,6 +9,7 @@ export interface SystemConfig {
     failureThreshold: number;
     recoveryTimeout: number;
   };
+  healthCheckInterval: number;
 }
 
 class SystemState {
@@ -18,9 +19,9 @@ class SystemState {
 
   constructor() {
     this.config = {
-      // FIX: Assert the type to satisfy TypeScript
       routingStrategy: staticConfig.routingStrategy as RoutingStrategy,
       circuitBreaker: { ...staticConfig.circuitBreaker },
+      healthCheckInterval: staticConfig.healthCheck.interval,
     };
   }
 
@@ -35,7 +36,11 @@ class SystemState {
   public setCircuitBreakerThreshold(threshold: number) {
     this.config.circuitBreaker.failureThreshold = threshold;
   }
-  
+
+  public setHealthCheckInterval(interval: number) {
+    this.config.healthCheckInterval = interval;
+  }
+
   public addError(error: any) {
     this.errors.unshift(error);
     if (this.errors.length > this.MAX_ERRORS) {

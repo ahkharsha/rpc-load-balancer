@@ -2,21 +2,21 @@
 import { systemState } from './SystemState';
 import { providerManager } from '../services/ProviderManager';
 import { Provider } from '../types';
+import { metricsService } from '../services/MetricsService';
+import logger from '../utils/logger';
 
 class RoutingService {
   private roundRobinIndex = 0;
   private lastProviderId: string | null = null;
 
-  // FIX: Accept an optional 'isRetry' flag
   public getNextProvider(isRetry: boolean = false): Provider | null {
     let healthyProviders = providerManager.getHealthyProviders();
 
     if (healthyProviders.length === 0) {
-      console.error('🚨 No healthy providers available for routing!');
+      logger.error('🚨 No healthy providers available for routing!');
       return null;
     }
 
-    // If this is a retry, try to get a *different* provider
     if (isRetry && this.lastProviderId && healthyProviders.length > 1) {
       healthyProviders = healthyProviders.filter(p => p.id !== this.lastProviderId);
     }
@@ -25,12 +25,13 @@ class RoutingService {
     let provider: Provider;
 
     if (strategy === 'WEIGHTED') {
+      metricsService.routingStrategyDistribution.labels('weighted').inc();
       provider = this.getWeightedProvider(healthyProviders);
     } else {
-      // Default to Round Robin
+      metricsService.routingStrategyDistribution.labels('round_robin').inc();
       provider = this.getRoundRobinProvider(healthyProviders);
     }
-    
+
     this.lastProviderId = provider.id;
     return provider;
   }

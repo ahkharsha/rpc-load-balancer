@@ -1,5 +1,7 @@
+// client/src/components/ui/Modal.tsx
 import React from 'react';
 
+// FIX: Added explicit types
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;

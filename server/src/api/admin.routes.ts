@@ -2,6 +2,7 @@
 import { Router } from 'express';
 import { providerManager } from '../services/ProviderManager';
 import { systemState } from '../core/SystemState';
+import { healthChecker } from '../core/HealthChecker';
 
 export const adminRouter = Router();
 
@@ -20,7 +21,7 @@ adminRouter.post('/providers', (req, res) => {
     const newProvider = providerManager.addProvider({ id, url, weight: Number(weight) });
     res.status(201).json(newProvider);
   } catch (error: any) {
-    res.status(409).json({ error: error.message }); // 409 Conflict if ID exists
+    res.status(409).json({ error: error.message });
   }
 });
 
@@ -59,7 +60,6 @@ adminRouter.post('/providers/:id/toggle', (req, res) => {
   res.status(200).json(updatedProvider);
 });
 
-
 // --- System Configuration ---
 adminRouter.get('/config', (req, res) => {
     const config = systemState.getConfig();
@@ -76,6 +76,11 @@ adminRouter.put('/config/circuitbreaker', (req, res) => {
     res.status(200).json(systemState.getConfig());
 });
 
+adminRouter.put('/config/healthcheck', (req, res) => {
+    systemState.setHealthCheckInterval(Number(req.body.interval));
+    healthChecker.restart(); 
+    res.status(200).json(systemState.getConfig());
+});
 
 // --- System Stats ---
 adminRouter.get('/errors', (req, res) => {

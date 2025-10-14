@@ -51,3 +51,8 @@ export const updateCircuitBreakerThreshold = async (threshold: number): Promise<
     const { data } = await apiClient.put('/admin/config/circuitbreaker', { threshold });
     return data;
 };
+
+export const setHealthCheckInterval = async (interval: number): Promise<SystemConfig> => {
+    const { data } = await apiClient.put('/admin/config/healthcheck', { interval });
+    return data;
+};

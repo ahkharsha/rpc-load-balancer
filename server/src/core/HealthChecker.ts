@@ -1,26 +1,40 @@
 // server/src/core/HealthChecker.ts
 import axios from 'axios';
 import { providerManager } from '../services/ProviderManager';
-import { config } from '../config';
-import { metricsService } from '../services/MetricsService'; // 👈 Import metrics
+import { systemState } from './SystemState'; // Import systemState
+import { metricsService } from '../services/MetricsService';
 import logger from '../utils/logger';
 
 class HealthChecker {
+  private timer: NodeJS.Timeout | null = null;
+
   constructor() {
     logger.info('❤️ HealthChecker initialized');
-    // Run the first check immediately on startup
-    this.checkAllProviders();
     this.start();
   }
 
-  private start() {
-    setInterval(() => {
+  public start() {
+    // Clear existing timer if it exists
+    if (this.timer) {
+      clearInterval(this.timer);
+    }
+    // Immediately run the check once
+    this.checkAllProviders();
+    // Start a new interval with the dynamic interval from systemState
+    this.timer = setInterval(() => {
       this.checkAllProviders();
-    }, config.healthCheck.interval);
+    }, systemState.getConfig().healthCheckInterval);
+  }
+
+  public restart() {
+    logger.info('Restarting HealthChecker with new interval...');
+    this.start();
   }
 
   private async checkAllProviders() {
     const providers = providerManager.getProviders();
+    metricsService.activeProviders.set(providers.length); // Update active providers gauge
+
     providers.forEach(provider => {
       this.pingProvider(provider.id, provider.url);
     });
@@ -34,13 +48,14 @@ class HealthChecker {
         { timeout: 5000 }
       );
       providerManager.updateProviderStatus(id, 'healthy');
-      metricsService.providerHealthStatus.set({ provider: id }, 1); // 👈 Set gauge to 1 (healthy)
+      metricsService.providerHealthStatus.set({ provider: id }, 1);
     } catch (error) {
       logger.warn({ provider: id }, `Provider ${id} is unhealthy.`);
       providerManager.updateProviderStatus(id, 'unhealthy');
-      metricsService.providerHealthStatus.set({ provider: id }, 0); // 👈 Set gauge to 0 (unhealthy)
+      metricsService.providerHealthStatus.set({ provider: id }, 0);
     }
   }
 }
 
+// Export a single instance
 export const healthChecker = new HealthChecker();
