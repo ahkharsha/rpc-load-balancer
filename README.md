@@ -91,21 +91,6 @@ The system goes beyond simple round-robin routing by incorporating health monito
 -   **🧪 Load Test Simulation:** The dashboard includes a one-click button to simulate a load test against the live API, allowing for real-time performance demonstration.
 -   **🐳 Containerized:** The entire local development and monitoring stack is orchestrated with a single `docker-compose up` command.
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/9c1d28be-2a58-46fe-9e51-11aeb94b86e9" width="800" />
-  <br><br>
-  <img src="https://github.com/user-attachments/assets/940d9bdb-89f2-40fe-b5b2-35c686d5a389" width="800" />
-  <br><br>
-  <img src="https://github.com/user-attachments/assets/086e71e9-c67e-424a-a694-4dd34dbafc18" width="800" />
-  <br><br>
-  <img src="https://github.com/user-attachments/assets/08c78e9d-e4aa-4415-b769-ac1a17cc6bb1" width="800" />
-  <br><br>
-  <img src="https://github.com/user-attachments/assets/429ec1f8-8237-4516-a6c1-59ed82619ea6" width="800" />
-  <br><br>
-  <img src="https://github.com/user-attachments/assets/711e341e-87e0-47f6-aef4-217d4525d960" width="800" />
-
-</p>
-
 ---
 
 ## 🏗️ Architecture Overview
