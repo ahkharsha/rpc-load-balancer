@@ -32,3 +32,14 @@ export interface ApiError {
   type: 'NETWORK' | 'PROVIDER';
   timestamp: string;
 }
+
+// --- NEW ---
+export interface CacheStats {
+  hits: number;
+  misses: number;
+  hitRate: number;
+}
+
+export interface RequestStats {
+  [method: string]: number;
+}

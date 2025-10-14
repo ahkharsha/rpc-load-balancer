@@ -10,37 +10,34 @@ import { metricsService } from '../services/MetricsService';
 
 export const rpcRouter = Router();
 
-// --- Cache Middleware ---
+// --- Cache Middleware (Corrected Logic) ---
 const cacheMiddleware = async (req: Request, res: Response, next: NextFunction) => {
   const { method, params } = req.body;
   
   if (!cachingService.isCacheable(method) || (params && params.includes('latest'))) {
-    return next(); // Not a cacheable request
+    return next();
   }
 
   const cacheKey = cachingService.generateCacheKey(method, params);
-  const cachedResult = await cachingService.get(cacheKey);
+  const cacheResponse = await cachingService.get(cacheKey);
 
-  if (cachedResult) {
-    metricsService.cacheHitsTotal.inc();
-    await metricsService.updateCacheHitRate(); // Update the gauge
-    return res.status(200).json(cachedResult);
+  switch (cacheResponse.type) {
+    case 'HIT':
+      // If it's a hit, send the cached result immediately.
+      return res.status(200).json(cacheResponse.result);
+    case 'MISS':
+      // If it's a miss, store the key and proceed to the rpcHandler.
+      res.locals.cacheKey = cacheKey;
+      return next();
   }
-
-  metricsService.cacheMissesTotal.inc();
-  await metricsService.updateCacheHitRate(); // Update the gauge
-  res.locals.cacheKey = cacheKey;
-  next();
 };
 
-
-// --- Main Handler with Retry Logic ---
+// --- Main Handler with Retry Logic (Unchanged) ---
 const rpcHandler = async (req: Request, res: Response) => {
   const requestBody = req.body;
   const { cacheKey } = res.locals;
 
   const attemptRequest = async (attempt = 1): Promise<any> => {
-    // On retry (attempt > 1), ask the routing service for a *different* provider
     const provider = routingService.getNextProvider(attempt > 1);
     
     if (!provider) {
@@ -101,6 +98,5 @@ const rpcHandler = async (req: Request, res: Response) => {
     }
   }
 };
-
 
 rpcRouter.post('/', cacheMiddleware, rpcHandler);

@@ -3,6 +3,8 @@ import { Router } from 'express';
 import { providerManager } from '../services/ProviderManager';
 import { systemState } from '../core/SystemState';
 import { healthChecker } from '../core/HealthChecker';
+import { cachingService } from '../services/CachingService';
+import { metricsService } from '../services/MetricsService';
 
 export const adminRouter = Router();
 
@@ -86,4 +88,27 @@ adminRouter.put('/config/healthcheck', (req, res) => {
 adminRouter.get('/errors', (req, res) => {
     const errors = systemState.getErrors();
     res.status(200).json(errors);
+});
+
+// --- NEW ENDPOINTS ---
+adminRouter.get('/stats/cache', async (req, res) => {
+  const [hits, misses] = await Promise.all([
+    cachingService.getHits(),
+    cachingService.getMisses()
+  ]);
+  const total = hits + misses;
+  const hitRate = total > 0 ? (hits / total) : 0;
+  res.status(200).json({ hits, misses, hitRate });
+});
+
+adminRouter.get('/stats/requests', async (req, res) => {
+  const { values } = await metricsService.rpcRequestsTotal.get();
+  // Aggregate counts by method
+  const requestsByMethod = values.reduce((acc, metric) => {
+    const method = metric.labels.method || 'unknown';
+    acc[method] = (acc[method] || 0) + metric.value;
+    return acc;
+  }, {} as Record<string, number>);
+
+  res.status(200).json(requestsByMethod);
 });

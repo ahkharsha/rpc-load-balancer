@@ -28,12 +28,18 @@ export default function ErrorsPage() {
     >
       <h1 className="text-3xl font-bold text-white mb-6 flex items-center"><ErrorOutline className="mr-3 text-red-500"/> Error Log</h1>
       <div className="bg-[#161B22] p-6 rounded-lg border border-gray-700">
-        <div className="h-[75vh] overflow-y-auto space-y-3 pr-2" style={{ scrollbarWidth: 'thin' }}>
+        <div className="h-[75vh] overflow-y-auto space-y-3 pr-2">
           {isLoading && <p className="text-gray-400">Loading errors...</p>}
           {!isLoading && errors.length === 0 && <p className="text-gray-500">No errors recorded yet.</p>}
           {errors.map((error, index) => (
-            <div key={index} className="bg-[#0D1117] p-4 rounded-md border border-gray-800 text-sm font-mono transition-all hover:border-red-500/50">
-              <div className="flex justify-between items-center mb-2">
+            <motion.div 
+              key={index} 
+              className="bg-[#0D1117] p-4 rounded-md border border-gray-800 text-sm font-mono transition-all hover:border-red-500/50"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: index * 0.05 }}
+            >
+              <div className="flex justify-between items-center mb-2 flex-wrap">
                 <span className="font-bold text-red-400">{error.provider}</span>
                 <span className={`text-xs px-2 py-0.5 rounded-full ${error.type === 'NETWORK' ? 'bg-yellow-800 text-yellow-300' : 'bg-red-800 text-red-300'}`}>
                   {error.type} ERROR
@@ -41,8 +47,8 @@ export default function ErrorsPage() {
                 <span className="text-xs text-gray-500">{new Date(error.timestamp).toLocaleString()}</span>
               </div>
               <p className="text-gray-400 text-xs">{error.method}</p>
-              <p className="text-gray-300 mt-1">{error.error}</p>
-            </div>
+              <p className="text-gray-300 mt-1 break-all">{error.error}</p>
+            </motion.div>
           ))}
         </div>
       </div>

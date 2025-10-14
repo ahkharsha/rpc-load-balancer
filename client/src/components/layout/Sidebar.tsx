@@ -12,7 +12,6 @@ const navItems = [
   { name: 'Error Log', href: '/errors', icon: <ErrorOutline /> },
   { name: 'Cache Stats', href: '/cache', icon: <Storage /> },
   { name: 'Request Stats', href: '/stats', icon: <BarChart /> },
-  { name: 'System Health', href: '/health', icon: <MonitorHeart /> },
 ];
 
 export const Sidebar = () => {

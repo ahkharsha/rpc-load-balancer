@@ -16,8 +16,8 @@ export default function ProvidersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setModalOpen] = useState(false);
 
-  const fetchData = useCallback(async () => {
-    if(isLoading) setIsLoading(true);
+  const fetchData = useCallback(async (showLoading = false) => {
+    if(showLoading) setIsLoading(true);
     try {
       const [providersData, configData] = await Promise.all([
         api.getProviders(),
@@ -27,20 +27,23 @@ export default function ProvidersPage() {
       setConfig(configData);
     } catch (error) { toast.error("Failed to fetch data"); }
     finally { setIsLoading(false); }
-  }, [isLoading]);
+  }, []);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => { fetchData(true); }, [fetchData]);
 
   const handleApiAction = async (action: () => Promise<any>, successMessage: string) => {
-    const promise = action();
-    toast.promise(promise, {
-      loading: 'Processing...',
-      success: (data) => {
-        fetchData();
-        return successMessage;
-      },
-      error: (err) => err.response?.data?.error || 'Action failed',
-    });
+    // BUG FIX: Wrap the entire thing in a toast promise to ensure state updates correctly
+    await toast.promise(
+      action(),
+      {
+        loading: 'Processing...',
+        success: (data) => {
+          fetchData(); // Refetch data on success
+          return successMessage;
+        },
+        error: (err) => err.response?.data?.error || 'Action failed',
+      }
+    );
   };
 
   return (
@@ -66,6 +69,8 @@ export default function ProvidersPage() {
   );
 }
 
+// ... (Rest of the file is the same)
+// ... ProviderCard and AddProviderModal components remain unchanged
 interface ProviderCardProps {
   provider: Provider;
   config: SystemConfig | null;
@@ -139,7 +144,6 @@ const ProviderCard: React.FC<ProviderCardProps> = ({ provider, config, onApiActi
             <label htmlFor={`weight-${provider.id}`} className="text-sm text-gray-400">Weight:</label>
             {isEditingWeight ? (
               <>
-                {/* FIX: Added a hidden label to satisfy the prop type */}
                 <Input label="" type="number" id={`weight-${provider.id}`} value={weight} onChange={(e: ChangeEvent<HTMLInputElement>) => setWeight(Number(e.target.value))} className="w-20" />
                 <Button onClick={handleWeightSave} icon={<Save />} size="small">Save</Button>
               </>

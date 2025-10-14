@@ -2,8 +2,8 @@
 'use client';
 import React, { useEffect, useState, useCallback, ChangeEvent } from 'react';
 import * as api from '../../services/api';
-import { SystemConfig, RoutingStrategy } from '../../types';
-import { Settings, SyncAlt, Shield, Timer } from '@mui/icons-material';
+import { SystemConfig } from '../../types';
+import { Settings, SyncAlt, Shield, Timer, Assessment, OndemandVideo } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Button } from '../../components/ui/Button';
@@ -53,6 +53,11 @@ export default function SettingsPage() {
   };
 
   if (isLoading || !config) return <div className="p-8">Loading Settings...</div>;
+  
+  // Use environment variables for these URLs, or default to localhost
+  const prometheusUrl = process.env.NEXT_PUBLIC_PROMETHEUS_URL || 'http://localhost:9090';
+  const grafanaUrl = process.env.NEXT_PUBLIC_GRAFANA_URL || 'http://localhost:4000';
+
 
   return (
     <motion.div 
@@ -111,8 +116,12 @@ export default function SettingsPage() {
 
         {/* Grafana & Prometheus Links */}
         <div className="pt-6 border-t border-gray-800 flex space-x-4">
-          <a href="http://localhost:9090" target="_blank" rel="noopener noreferrer" className="flex-1 text-center px-4 py-2 border border-gray-700 rounded-md text-gray-300 bg-[#0D1117] hover:border-gray-500 transition-colors">View Prometheus</a>
-          <a href="http://localhost:4000" target="_blank" rel="noopener noreferrer" className="flex-1 text-center px-4 py-2 border border-gray-700 rounded-md text-gray-300 bg-[#0D1117] hover:border-gray-500 transition-colors">Open Grafana</a>
+            <a href={prometheusUrl} target="_blank" rel="noopener noreferrer" className="flex-1 text-center px-4 py-2 border border-gray-700 rounded-md text-gray-300 bg-[#0D1117] hover:border-orange-500 transition-colors flex items-center justify-center space-x-2">
+                <Assessment /> <span>View Prometheus</span>
+            </a>
+            <a href={grafanaUrl} target="_blank" rel="noopener noreferrer" className="flex-1 text-center px-4 py-2 border border-gray-700 rounded-md text-gray-300 bg-[#0D1117] hover:border-yellow-500 transition-colors flex items-center justify-center space-x-2">
+                <OndemandVideo /> <span>Open Grafana</span>
+            </a>
         </div>
       </div>
 

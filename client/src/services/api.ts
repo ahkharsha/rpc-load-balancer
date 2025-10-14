@@ -1,6 +1,6 @@
 // client/src/services/api.ts
 import axios from 'axios';
-import { Provider, SystemConfig, ApiError, RoutingStrategy } from '../types';
+import { Provider, SystemConfig, ApiError, RoutingStrategy, CacheStats, RequestStats } from '../types';
 
 const apiClient = axios.create({
   baseURL: '/api',
@@ -21,6 +21,18 @@ export const getErrors = async (): Promise<ApiError[]> => {
     const { data } = await apiClient.get('/admin/errors');
     return data;
 };
+
+// --- NEW ---
+export const getCacheStats = async (): Promise<CacheStats> => {
+  const { data } = await apiClient.get('/admin/stats/cache');
+  return data;
+};
+
+export const getRequestStats = async (): Promise<RequestStats> => {
+  const { data } = await apiClient.get('/admin/stats/requests');
+  return data;
+};
+
 
 // --- Actions ---
 export const addProvider = async (provider: { id: string, url: string, weight: number }): Promise<Provider> => {
