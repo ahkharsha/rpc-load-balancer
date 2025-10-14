@@ -6,7 +6,7 @@
     An intelligent, resilient, and observable JSON-RPC gateway for the Ethereum mainnet.
   </p>
   <p align="center">
-    This project was completed by A Harsha Kumar (22BCE1728) from VIT Chennai as part of the Luganodes SDE hiring task.
+    <b>This project was completed by A Harsha Kumar (22BCE1728) from VIT Chennai as part of the Luganodes SDE hiring task.<b>
   </p>
   <p align="center">
     <a href="#-key-features"><strong>Key Features</strong></a> ·
