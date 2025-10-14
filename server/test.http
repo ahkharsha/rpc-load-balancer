@@ -1,29 +1,104 @@
-# VS Code REST Client Variables
-# You can define a variable for the host to easily switch between local and prod.
-@host = https://22bce1728-luganodes-endpoint.vercel.app
+###
+# API Test Suite for RPC Load Balancer
+#
+# INSTRUCTIONS:
+# 1. To test your LOCAL server, uncomment the `@host = {{local_host}}` line.
+# 2. To test your PRODUCTION (Render) server, uncomment the `@host = {{prod_host}}` line.
+#    - Make sure to replace `https://your-render-app-name.onrender.com` with your actual Render URL.
+###
 
-### Get all providers
+# --- VARIABLES ---
+@local_host = http://localhost:3001
+# CORRECTED: Replaced placeholder with your actual Render production URL
+@prod_host = https://two2bce1728-luganodes-endpoint.onrender.com
+
+# --- ENVIRONMENT SELECTION ---
+# Uncomment the line for the environment you want to test
+# @host = {{local_host}}
+@host = {{prod_host}}
+
+
+###
+# ============================================
+# PUBLIC RPC ENDPOINT TESTS
+# ============================================
+###
+
+### [RPC] Get Latest Block Number (Should always succeed)
+# This is a good way to quickly check if the service is up.
+POST {{host}}/
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "method": "eth_blockNumber",
+  "params": [],
+  "id": 1
+}
+
+###
+### [RPC] Get Specific Block (Cacheable)
+# The first request will be a cache MISS. Subsequent requests should be a HIT.
+POST {{host}}/
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "method": "eth_getBlockByNumber",
+  "params": ["0x5BAD55", true],
+  "id": 2
+}
+
+###
+# ============================================
+# ADMIN ENDPOINT TESTS
+# ============================================
+###
+
+### [ADMIN] Get all providers and their stats
 GET {{host}}/admin/providers
 
-### Add a new provider (e.g., QuickNode)
+###
+### [ADMIN] Get current system configuration
+GET {{host}}/admin/config
+
+###
+### [ADMIN] Get recent errors
+GET {{host}}/admin/errors
+
+###
+### [ADMIN] Get cache statistics
+GET {{host}}/admin/stats/cache
+
+###
+### [ADMIN] Get request statistics by method
+GET {{host}}/admin/stats/requests
+
+###
+### [ADMIN] Add a new provider (e.g., QuickNode)
+# NOTE: Change the ID and URL if you want to add a different provider.
 POST {{host}}/admin/providers
 Content-Type: application/json
 
 {
-  "id": "quicknode",
+  "id": "slownode",
   "url": "YOUR_QUICKNODE_URL_HERE",
   "weight": 30
 }
 
-### Update a provider's weight
+###
+### [ADMIN] Update a provider's weight
+# This will change the weight of the 'infura' provider.
 PUT {{host}}/admin/providers/infura/weight
 Content-Type: application/json
 
 {
-  "weight": 11
+  "weight": 25
 }
 
-### Manually disable a provider
+###
+### [ADMIN] Manually disable a provider
+# This will trip the circuit breaker for the 'alchemy' provider.
 POST {{host}}/admin/providers/alchemy/toggle
 Content-Type: application/json
 
@@ -31,7 +106,9 @@ Content-Type: application/json
   "enabled": false
 }
 
-### Manually enable a provider
+###
+### [ADMIN] Manually enable a provider
+# This will reset the circuit breaker for the 'alchemy' provider.
 POST {{host}}/admin/providers/alchemy/toggle
 Content-Type: application/json
 
@@ -39,13 +116,3 @@ Content-Type: application/json
   "enabled": true
 }
 
-### Test Cacheable Request
-POST {{host}}
-Content-Type: application/json
-
-{
-  "jsonrpc": "2.0",
-  "method": "eth_getBlockByNumber",
-  "params": ["0x1234", true],
-  "id": 1
-}

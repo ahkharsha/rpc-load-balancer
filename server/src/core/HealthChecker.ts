@@ -32,7 +32,7 @@ class HealthChecker {
   }
 
   private async checkAllProviders() {
-    const providers = providerManager.getProviders();
+    const providers = await providerManager.getProviders();
     metricsService.activeProviders.set(providers.length); // Update active providers gauge
 
     providers.forEach(provider => {

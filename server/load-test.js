@@ -43,7 +43,7 @@ export const options = {
 
 // --- Endpoint Configuration ---
 // This now points to your live production URL
-const API_ENDPOINT = 'https://22bce1728-luganodes-lb.vercel.app';
+const API_ENDPOINT = 'https://two2bce1728-luganodes-endpoint.onrender.com/';
 
 // --- Request Payloads ---
 const rpcPayloads = [

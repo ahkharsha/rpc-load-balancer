@@ -4,16 +4,21 @@ import { Provider, ProviderStats, ProviderStatus } from '../types';
 import logger from '../utils/logger';
 import { metricsService } from '../services/MetricsService';
 import { systemState } from '../core/SystemState';
+import { cachingService } from '../services/CachingService'; // Import caching service for Redis instance
 
 const CircuitState = { CLOSED: 0, OPEN: 1, HALF_OPEN: 2 };
 
+// Helper function to create a stats key for Redis
+const getStatsKey = (providerId: string) => `stats:${providerId}`;
+
 class ProviderManager {
   private providers: Provider[];
-  private stats: Map<string, ProviderStats> = new Map();
 
   constructor() {
     this.providers = config.providers.map(p => {
-      this.stats.set(p.id, { successCount: 0, failureCount: 0 });
+      // Initialize stats in Redis for each provider, but don't overwrite if they exist
+      cachingService.redis.hsetnx(getStatsKey(p.id), 'successCount', 0);
+      cachingService.redis.hsetnx(getStatsKey(p.id), 'failureCount', 0);
       return { ...p, status: 'unhealthy', circuitState: 'CLOSED', failureCount: 0, backoffFactor: 1 };
     });
     logger.info('✅ ProviderManager initialized');
@@ -29,16 +34,18 @@ class ProviderManager {
       status: 'unhealthy', circuitState: 'CLOSED', failureCount: 0, backoffFactor: 1,
     };
     this.providers.push(newProvider);
-    this.stats.set(newProvider.id, { successCount: 0, failureCount: 0 });
+    // Initialize stats in Redis when a new provider is added
+    cachingService.redis.hset(getStatsKey(newProvider.id), 'successCount', 0, 'failureCount', 0);
     logger.info({ provider: newProvider }, 'Added new provider');
     return newProvider;
   }
 
-  public removeProvider(id: string): boolean {
+  public async removeProvider(id: string): Promise<boolean> {
     const index = this.providers.findIndex(p => p.id === id);
     if (index > -1) {
       this.providers.splice(index, 1);
-      this.stats.delete(id);
+      // Remove stats from Redis
+      await cachingService.redis.del(getStatsKey(id));
       logger.info({ provider: id }, 'Removed provider');
       return true;
     }
@@ -64,8 +71,18 @@ class ProviderManager {
   }
 
   // --- State & Stats ---
-  getProviders(): (Provider & { stats: ProviderStats | undefined })[] {
-    return this.providers.map(p => ({ ...p, stats: this.stats.get(p.id) }));
+  async getProviders(): Promise<(Provider & { stats: ProviderStats })[]> {
+    const providerPromises = this.providers.map(async (p) => {
+      const stats = await cachingService.redis.hgetall(getStatsKey(p.id));
+      return {
+        ...p,
+        stats: {
+          successCount: parseInt(stats.successCount || '0', 10),
+          failureCount: parseInt(stats.failureCount || '0', 10),
+        },
+      };
+    });
+    return Promise.all(providerPromises);
   }
 
   getHealthyProviders(): Provider[] {
@@ -81,11 +98,11 @@ class ProviderManager {
   }
 
   // --- Failure & Success Recording ---
-  recordFailure(id: string, errorType: 'NETWORK' | 'PROVIDER') {
+  async recordFailure(id: string, errorType: 'NETWORK' | 'PROVIDER') {
     const provider = this.providers.find(p => p.id === id);
     if (!provider || provider.circuitState === 'OPEN') return;
 
-    this.stats.get(id)!.failureCount++;
+    await cachingService.redis.hincrby(getStatsKey(id), 'failureCount', 1);
     metricsService.errorRateByType.labels(provider.id, errorType).inc();
 
     if (provider.circuitState === 'HALF_OPEN') {
@@ -101,8 +118,8 @@ class ProviderManager {
     }
   }
 
-  recordSuccess(id: string) {
-    this.stats.get(id)!.successCount++;
+  async recordSuccess(id: string) {
+    await cachingService.redis.hincrby(getStatsKey(id), 'successCount', 1);
     this.resetCircuit(id);
   }
 

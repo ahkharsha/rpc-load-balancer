@@ -10,8 +10,8 @@ import logger from '../utils/logger';
 export const adminRouter = Router();
 
 // --- Provider Management ---
-adminRouter.get('/providers', (req, res) => {
-  const providers = providerManager.getProviders();
+adminRouter.get('/providers', async (req, res) => {
+  const providers = await providerManager.getProviders();
   res.status(200).json(providers);
 });
 
@@ -28,9 +28,9 @@ adminRouter.post('/providers', (req, res) => {
   }
 });
 
-adminRouter.delete('/providers/:id', (req, res) => {
+adminRouter.delete('/providers/:id', async (req, res) => {
     const { id } = req.params;
-    const success = providerManager.removeProvider(id);
+    const success = await providerManager.removeProvider(id);
     if (!success) {
       return res.status(404).json({ error: `Provider with id '${id}' not found.` });
     }
@@ -99,8 +99,8 @@ adminRouter.put('/config/healthcheck', (req, res) => {
 });
 
 // --- System Stats ---
-adminRouter.get('/errors', (req, res) => {
-    const errors = systemState.getErrors();
+adminRouter.get('/errors', async (req, res) => {
+    const errors = await systemState.getErrors();
     res.status(200).json(errors);
 });
 

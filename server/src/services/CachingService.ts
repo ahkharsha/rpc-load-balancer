@@ -5,7 +5,6 @@ import { metricsService } from './MetricsService';
 const CACHEABLE_METHODS = new Set([
   'eth_getBlockByNumber',
   'eth_getBlockByHash',
-
   'eth_getTransactionByHash',
   'eth_getTransactionReceipt',
   'eth_getLogs',
@@ -15,7 +14,8 @@ const CACHE_HITS_KEY = 'cache:hits';
 const CACHE_MISSES_KEY = 'cache:misses';
 
 class CachingService {
-  private redis: Redis;
+  // Make the Redis instance public
+  public redis: Redis;
 
   constructor() {
     const redisUrl = process.env.REDIS_URL;

@@ -1,5 +1,6 @@
 // server/src/core/SystemState.ts
 import { config as staticConfig } from '../config';
+import { cachingService } from '../services/CachingService'; // Import caching service for Redis instance
 
 export type RoutingStrategy = 'ROUND_ROBIN' | 'WEIGHTED';
 
@@ -7,15 +8,16 @@ export interface SystemConfig {
   routingStrategy: RoutingStrategy;
   circuitBreaker: {
     failureThreshold: number;
-    recoveryTimeout: number; // This property already exists
+    recoveryTimeout: number;
   };
   healthCheckInterval: number;
 }
 
+const REDIS_ERRORS_KEY = 'system:errors';
+const MAX_ERRORS = 50;
+
 class SystemState {
   private config: SystemConfig;
-  private errors: any[] = [];
-  private readonly MAX_ERRORS = 50;
 
   constructor() {
     this.config = {
@@ -37,7 +39,6 @@ class SystemState {
     this.config.circuitBreaker.failureThreshold = threshold;
   }
 
-  // --- NEW METHOD ---
   public setCircuitBreakerRecoveryTimeout(timeout: number) {
     this.config.circuitBreaker.recoveryTimeout = timeout;
   }
@@ -46,15 +47,18 @@ class SystemState {
     this.config.healthCheckInterval = interval;
   }
 
-  public addError(error: any) {
-    this.errors.unshift(error);
-    if (this.errors.length > this.MAX_ERRORS) {
-      this.errors.pop();
-    }
+  public async addError(error: any) {
+    // Add the new error to the start of the Redis list
+    await cachingService.redis.lpush(REDIS_ERRORS_KEY, JSON.stringify(error));
+    // Trim the list to keep only the most recent MAX_ERRORS
+    await cachingService.redis.ltrim(REDIS_ERRORS_KEY, 0, MAX_ERRORS - 1);
   }
 
-  public getErrors(): any[] {
-    return this.errors;
+  public async getErrors(): Promise<any[]> {
+    // Get all errors from the Redis list
+    const errorStrings = await cachingService.redis.lrange(REDIS_ERRORS_KEY, 0, -1);
+    // Parse the JSON strings back into objects
+    return errorStrings.map(e => JSON.parse(e));
   }
 }
 
