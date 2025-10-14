@@ -12,7 +12,14 @@ const main = async () => {
   const app = express();
 
   app.use(httpLogger);
-  app.use(cors());
+  app.use(
+    cors({
+      origin: [
+        'http://localhost:3000',
+        'https://22bce1728-luganodes-lb.vercel.app',
+      ],
+    })
+  );
   app.use(express.json());
 
   app.get('/health', (req, res) => res.status(200).send('OK'));
