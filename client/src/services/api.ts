@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Provider, SystemConfig, ApiError, RoutingStrategy } from '../types';
 
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001',
+  baseURL: '/api',
 });
 
 // --- Data Fetching ---
