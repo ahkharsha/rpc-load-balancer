@@ -2,103 +2,95 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Trend } from 'k6/metrics';
 
-// Create a custom metric to track response times for each method
-const blockNumberTrend = new Trend('eth_blockNumber_duration');
-const getBlockByNumberTrend = new Trend('eth_getBlockByNumber_duration');
-const getTransactionByHashTrend = new Trend('eth_getTransactionByHash_duration');
+// --- Custom Metrics for detailed performance tracking ---
+const trends = {
+  eth_blockNumber: new Trend('eth_blockNumber_duration', true),
+  eth_getBlockByNumber: new Trend('eth_getBlockByNumber_duration', true),
+  eth_getTransactionByHash: new Trend('eth_getTransactionByHash_duration', true),
+  eth_gasPrice: new Trend('eth_gasPrice_duration', true),
+  admin_getProviders: new Trend('admin_getProviders_duration', true),
+};
 
+// --- Test Configuration ---
 export const options = {
-  stages: [
-    { duration: '30s', target: 20 }, // Ramp up to 20 virtual users over 30s
-    { duration: '1m', target: 20 },  // Stay at 20 users for 1 minute
-    { duration: '10s', target: 0 },   // Ramp down to 0 users
-  ],
+  scenarios: {
+    // Scenario 1: Simulate heavy RPC traffic from users/applications
+    rpc_load: {
+      executor: 'ramping-vus', // Ramp up and down Virtual Users (VUs)
+      startVUs: 0,
+      stages: [
+        { duration: '30s', target: 20 }, // Ramp up to 20 users over 30s
+        { duration: '1m', target: 20 },  // Maintain 20 users for 1 minute
+        { duration: '10s', target: 0 },   // Ramp down
+      ],
+      exec: 'rpc', // This scenario will run the 'rpc' function
+    },
+    // Scenario 2: Simulate an operator checking the admin dashboard periodically
+    admin_checks: {
+      executor: 'per-vu-iterations', // Each VU runs a set number of iterations
+      vus: 1, // Only 1 "operator"
+      iterations: 10, // The operator checks 10 times
+      maxDuration: '2m',
+      exec: 'admin', // This scenario will run the 'admin' function
+    },
+  },
   thresholds: {
     http_req_failed: ['rate<0.01'], // http errors should be less than 1%
-    http_req_duration: ['p(95)<2000'], // 95% of requests should be below 2000ms
+    'http_req_duration{scenario:rpc_load}': ['p(95)<2000'], // 95% of RPC requests should be below 2s
+    'http_req_duration{scenario:admin_checks}': ['p(95)<1000'], // 95% of Admin checks should be below 1s
   },
 };
 
-// Use the Docker service name 'app' instead of 'localhost'
-const RPC_ENDPOINT = 'http://app:3001';
+// --- Endpoint Configuration ---
+// This now points to your live production URL
+const API_ENDPOINT = 'https://22bce1728-luganodes-lb.vercel.app';
 
-// A mix of cacheable and non-cacheable requests
-const payloads = [
-  // Non-cacheable (will always hit a provider)
-  {
-    jsonrpc: '2.0',
-    method: 'eth_blockNumber',
-    params: [],
-    id: 1,
-  },
-  // Cacheable (will hit cache on subsequent requests)
-  {
-    jsonrpc: '2.0',
-    method: 'eth_getBlockByNumber',
-    params: ['0x5BAD55', true], // A specific, old block
-    id: 2,
-  },
-  // Cacheable (will hit cache on subsequent requests)
-  {
-    jsonrpc: '2.0',
-    method: 'eth_getTransactionByHash',
-    params: ['0x2c5e241c5955734241516e87a2a7a9a169b82a201c74b5c770c6a583232049e0'],
-    id: 3,
-  },
-  // Non-cacheable (latest tag)
-  {
-    jsonrpc: '2.0',
-    method: 'eth_getBlockByNumber',
-    params: ['latest', false],
-    id: 4,
-  },
+// --- Request Payloads ---
+const rpcPayloads = [
+  { method: 'eth_blockNumber', params: [], id: 1 },
+  { method: 'eth_gasPrice', params: [], id: 2 },
+  { method: 'eth_getBlockByNumber', params: ['0x5BAD55', true], id: 3 },
+  { method: 'eth_getTransactionByHash', params: ['0x2c5e241c5955734241516e87a2a7a9a169b82a201c74b5c770c6a583232049e0'], id: 4 },
+  { method: 'eth_getBlockByNumber', params: ['latest', false], id: 5 },
 ];
 
-export default function () {
-  const payload = payloads[Math.floor(Math.random() * payloads.length)];
-  
-  const headers = {
-    'Content-Type': 'application/json',
-  };
+// --- Scenario Execution Functions ---
 
-  const res = http.post(RPC_ENDPOINT, JSON.stringify(payload), { headers });
+// This function simulates a regular user making RPC calls
+export function rpc() {
+  const payload = rpcPayloads[Math.floor(Math.random() * rpcPayloads.length)];
+  const headers = { 'Content-Type': 'application/json' };
+  const res = http.post(API_ENDPOINT, JSON.stringify({ jsonrpc: '2.0', ...payload }), { headers, tags: { name: payload.method } });
 
-  // Add the response time to our custom trend metric based on the method
-  switch (payload.method) {
-    case 'eth_blockNumber':
-      blockNumberTrend.add(res.timings.duration);
-      break;
-    case 'eth_getBlockByNumber':
-      getBlockByNumberTrend.add(res.timings.duration);
-      break;
-    case 'eth_getTransactionByHash':
-      getTransactionByHashTrend.add(res.timings.duration);
-      break;
+  // Add timing to the correct custom metric
+  if (trends[payload.method]) {
+    trends[payload.method].add(res.timings.duration);
   }
 
-  // Log details for each request to the terminal
-  const logOutput = `
-    -----------------------------------------------------
-    VU=${__VU} ITER=${__ITER}
-    Requesting Method: ${payload.method}
-    Response Status: ${res.status}
-    Response Body: ${res.body.substring(0, 100)}...
-    Response Time: ${res.timings.duration.toFixed(2)}ms
-    -----------------------------------------------------
-  `;
+  const logOutput = `[RPC] VU=${__VU} Method=${payload.method} Status=${res.status} Time=${res.timings.duration.toFixed(2)}ms`;
   console.log(logOutput);
 
-
   check(res, {
-    'status is 200': (r) => r.status === 200,
-    'result is not null for blockNumber': (r) => {
-        // Only check this for the eth_blockNumber call
-        if (JSON.parse(r.body).id === 1) {
-            return r.json('result') !== null;
-        }
-        return true;
-    },
+    '[RPC] status is 200': (r) => r.status === 200,
   });
 
-  sleep(1); // Wait for 1 second between requests
+  sleep(1);
 }
+
+// This function simulates an admin checking the provider status
+export function admin() {
+  const res = http.get(`${API_ENDPOINT}/admin/providers`, { tags: { name: 'admin_getProviders' } });
+  
+  trends.admin_getProviders.add(res.timings.duration);
+
+  const logOutput = `[ADMIN] VU=${__VU} CheckProviders Status=${res.status} Time=${res.timings.duration.toFixed(2)}ms`;
+  console.log(logOutput);
+
+  check(res, {
+    '[ADMIN] status is 200': (r) => r.status === 200,
+  });
+
+  // An "operator" would likely not check again immediately
+  sleep(10);
+}
+

@@ -2,11 +2,19 @@
 import axios from 'axios';
 import { Provider, SystemConfig, ApiError, RoutingStrategy, CacheStats, RequestStats } from '../types';
 
+// In production, we use the full URL from the environment variable.
+// In development, we use the '/api' proxy configured in next.config.ts.
+const baseURL = process.env.NODE_ENV === 'production'
+  ? process.env.NEXT_PUBLIC_API_URL
+  : '/api';
+
 const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: baseURL,
 });
 
+
 // --- Data Fetching ---
+// ... existing code ...
 export const getProviders = async (): Promise<Provider[]> => {
   const { data } = await apiClient.get('/admin/providers');
   return data;
@@ -60,7 +68,7 @@ export const updateRoutingStrategy = async (strategy: RoutingStrategy): Promise<
 };
 
 export const updateCircuitBreakerThreshold = async (threshold: number): Promise<SystemConfig> => {
-    const { data } = await apiClient.put('/admin/config/circuitbreaker', { threshold });
+    const { data } = await apiClient.put('/admin/config/circuitbreaker/threshold', { threshold });
     return data;
 };
 

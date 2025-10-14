@@ -1,8 +1,12 @@
+# VS Code REST Client Variables
+# You can define a variable for the host to easily switch between local and prod.
+@host = https://22bce1728-luganodes-endpoint.vercel.app
+
 ### Get all providers
-GET http://localhost:3001/admin/providers
+GET {{host}}/admin/providers
 
 ### Add a new provider (e.g., QuickNode)
-POST http://localhost:3001/admin/providers
+POST {{host}}/admin/providers
 Content-Type: application/json
 
 {
@@ -12,7 +16,7 @@ Content-Type: application/json
 }
 
 ### Update a provider's weight
-PUT http://localhost:3001/admin/providers/infura/weight
+PUT {{host}}/admin/providers/infura/weight
 Content-Type: application/json
 
 {
@@ -20,7 +24,7 @@ Content-Type: application/json
 }
 
 ### Manually disable a provider
-POST http://localhost:3001/admin/providers/alchemy/toggle
+POST {{host}}/admin/providers/alchemy/toggle
 Content-Type: application/json
 
 {
@@ -28,7 +32,7 @@ Content-Type: application/json
 }
 
 ### Manually enable a provider
-POST http://localhost:3001/admin/providers/alchemy/toggle
+POST {{host}}/admin/providers/alchemy/toggle
 Content-Type: application/json
 
 {
@@ -36,12 +40,12 @@ Content-Type: application/json
 }
 
 ### Test Cacheable Request
-POST http://localhost:3001
+POST {{host}}
 Content-Type: application/json
 
 {
   "jsonrpc": "2.0",
   "method": "eth_getBlockByNumber",
-  "params": ["0x12345671", true],
+  "params": ["0x1234", true],
   "id": 1
 }
