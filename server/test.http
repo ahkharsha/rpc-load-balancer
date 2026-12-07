@@ -9,13 +9,12 @@
 
 # --- VARIABLES ---
 @local_host = http://localhost:3001
-# CORRECTED: Replaced placeholder with your actual Render production URL
-@prod_host = https://two2bce1728-luganodes-endpoint.onrender.com
+@prod_host = https://your-deployment-endpoint.example.com
 
 # --- ENVIRONMENT SELECTION ---
 # Uncomment the line for the environment you want to test
-# @host = {{local_host}}
-@host = {{prod_host}}
+@host = {{local_host}}
+# @host = {{prod_host}}
 
 
 ###

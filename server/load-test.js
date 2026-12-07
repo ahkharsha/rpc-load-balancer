@@ -42,8 +42,8 @@ export const options = {
 };
 
 // --- Endpoint Configuration ---
-// This now points to your live production URL
-const API_ENDPOINT = 'https://two2bce1728-luganodes-endpoint.onrender.com/';
+// Configure target endpoint via API_ENDPOINT env var or default to local server
+const API_ENDPOINT = __ENV.API_ENDPOINT || 'http://localhost:3001/';
 
 // --- Request Payloads ---
 const rpcPayloads = [

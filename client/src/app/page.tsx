@@ -103,11 +103,10 @@ export default function DashboardPage() {
 
       <footer className="mt-12 text-center text-gray-500 text-sm border-t border-gray-800 pt-8">
         <p className="font-mono text-gray-400">
-          Built by <span className="text-cyan-400 font-semibold">A Harsha Kumar</span> (22BCE1728)
+          Built by <span className="text-cyan-400 font-semibold">A Harsha Kumar</span>
         </p>
-        <p className="text-xs text-gray-600 tracking-wider">Vellore Institute of Technology, Chennai</p>
         <a 
-          href="https://github.com/ahkharsha/luganodes-lb-assignment/" 
+          href="https://github.com/ahkharsha/rpc-load-balancer/" 
           target="_blank" 
           rel="noopener noreferrer"
           className="mt-4 inline-flex items-center px-4 py-2 border border-gray-700 text-sm font-medium rounded-md text-gray-300 bg-[#161B22] hover:border-cyan-400 hover:text-white transition-colors duration-300 group"

@@ -28,8 +28,8 @@ export const Sidebar = () => {
     setIsSimulating(true);
     toast.loading('Starting simulation... Sending 150 requests.', { id: 'sim-toast' });
 
-    // Use the production API URL directly for the simulation
-    const API_ENDPOINT = process.env.NEXT_PUBLIC_API_URL || 'https://two2bce1728-luganodes-endpoint.onrender.com';
+    // Use the configured API URL or local backend for the simulation
+    const API_ENDPOINT = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
     const rpcPayloads = [
       { method: 'eth_blockNumber', params: [], id: 1 },
