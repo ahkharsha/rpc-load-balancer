@@ -6,6 +6,11 @@
     A resilient, observable, and cache-aware JSON-RPC gateway for Ethereum mainnet providers.
   </p>
   <p align="center">
+    <a href="https://rpc-load-balancer.vercel.app"><img src="https://img.shields.io/badge/Dashboard-Live%20on%20Vercel-black" alt="Dashboard Live"/></a>
+    <a href="https://rpc-load-balancer-api.onrender.com/health"><img src="https://img.shields.io/badge/Backend%20API-Live%20on%20Render-46E3B7" alt="Backend API"/></a>
+    <a href="https://github.com/ahkharsha/rpc-load-balancer"><img src="https://img.shields.io/badge/GitHub-Repository-blue" alt="GitHub Repo"/></a>
+  </p>
+  <p align="center">
     <a href="#key-features"><strong>Key Features</strong></a> ·
     <a href="#architecture-overview"><strong>Architecture</strong></a> ·
     <a href="#getting-started"><strong>Getting Started</strong></a> ·
