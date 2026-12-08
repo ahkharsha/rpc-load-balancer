@@ -5,7 +5,7 @@ import { Provider, SystemConfig, ApiError, RoutingStrategy, CacheStats, RequestS
 // In production, we use the full URL from the environment variable.
 // In development, we use the '/api' proxy configured in next.config.ts.
 const baseURL = process.env.NODE_ENV === 'production'
-  ? process.env.NEXT_PUBLIC_API_URL
+  ? (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '')
   : '/api';
 
 const apiClient = axios.create({

@@ -29,7 +29,7 @@ export const Sidebar = () => {
     toast.loading('Starting simulation... Sending 150 requests.', { id: 'sim-toast' });
 
     // Use the configured API URL or local backend for the simulation
-    const API_ENDPOINT = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+    const API_ENDPOINT = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001').replace(/\/+$/, '');
 
     const rpcPayloads = [
       { method: 'eth_blockNumber', params: [], id: 1 },
